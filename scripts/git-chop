@@ -1,0 +1,25 @@
+#!/bin/bash
+
+CURRENT_TREE=$(git rev-parse --show-toplevel) || exit 1
+WORKTREE_LINE_PREFIX="worktree "
+REMOVED_TREES_COUNT=0
+
+while IFS= read -r LINE; do
+    case "${LINE}" in
+        "${WORKTREE_LINE_PREFIX}"*)
+            TREE=${LINE#"${WORKTREE_LINE_PREFIX}"}
+            if [[ "${TREE}" != "${CURRENT_TREE}" ]]; then
+                if git worktree remove "${TREE}"; then
+                    ((REMOVED_TREES_COUNT += 1))
+                fi
+            fi
+            ;;
+    esac
+done < <(git worktree list --porcelain)
+
+if ((REMOVED_TREES_COUNT > 0)); then
+    echo "Number of worktrees removed: ${REMOVED_TREES_COUNT}"
+else
+    echo "There's nothing to remove"
+fi
+
