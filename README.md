@@ -10,6 +10,6 @@ Basic settings to save time configuring a new machine
 - `purgespm` - Delete local and global caches of Swift Package Manager, including derived data and security fingerprints
 - `sep` - Print a separator
 - `shake` - Shake Xcode device hub / iOS simulator
-
+- `git-chop` (`git chop`) - Remove all worktrees except the current one
 ## Commands
 - `mkdj` - Make directory and jump into it, convenience function in `.zshrc`
