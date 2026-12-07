@@ -7,7 +7,7 @@ CLEAR="\033[0m"
 ALL_TREES=$(git worktree list --porcelain) || exit 1
 CURRENT_TREE=$(git rev-parse --show-toplevel) || exit 1
 WORKTREE_LINE_PREFIX="worktree "
-CHOPPED_TREES_COUNT=0
+CHOPPED_TREES=""
 
 while IFS= read -r LINE; do
     case "${LINE}" in
@@ -15,7 +15,7 @@ while IFS= read -r LINE; do
             TREE=${LINE#"${WORKTREE_LINE_PREFIX}"}
             if [ "${TREE}" != "${CURRENT_TREE}" ]; then
                 if git worktree remove "${TREE}"; then
-                    CHOPPED_TREES_COUNT=$((CHOPPED_TREES_COUNT + 1))
+                    CHOPPED_TREES="${CHOPPED_TREES}${TREE}\n"
                 fi
             fi
             ;;
@@ -24,9 +24,9 @@ done <<EOF
 $ALL_TREES
 EOF
 
-if [ "$CHOPPED_TREES_COUNT" -gt 0 ]; then
-    printf "${GREEN}Number of worktrees removed: ${CYAN}${CHOPPED_TREES_COUNT}${CLEAR}\n"
-else
+if [ -z "$CHOPPED_TREES" ]; then
     printf "${GREEN}There's nothing to remove${CLEAR}\n"
+else
+    printf "${GREEN}Removed worktrees:\n${CYAN}${CHOPPED_TREES}${CLEAR}"
 fi
 
