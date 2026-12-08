@@ -1,0 +1,32 @@
+#!/bin/sh
+
+GREEN="\033[32m"
+CYAN="\033[36m"
+CLEAR="\033[0m"
+
+ALL_TREES=$(git worktree list --porcelain) || exit 1
+CURRENT_TREE=$(git rev-parse --show-toplevel) || exit 1
+WORKTREE_LINE_PREFIX="worktree "
+CHOPPED_TREES=""
+
+while IFS= read -r LINE; do
+    case "${LINE}" in
+        "${WORKTREE_LINE_PREFIX}"*)
+            TREE=${LINE#"${WORKTREE_LINE_PREFIX}"}
+            if [ "${TREE}" != "${CURRENT_TREE}" ]; then
+                if git worktree remove "${TREE}"; then
+                    CHOPPED_TREES="${CHOPPED_TREES}${TREE}\n"
+                fi
+            fi
+            ;;
+    esac
+done <<EOF
+$ALL_TREES
+EOF
+
+if [ -z "$CHOPPED_TREES" ]; then
+    printf "${GREEN}There's nothing to remove${CLEAR}\n"
+else
+    printf "${GREEN}Removed worktrees:\n${CYAN}${CHOPPED_TREES}${CLEAR}"
+fi
+
